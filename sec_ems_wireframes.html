@@ -1,0 +1,750 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.app{display:flex;height:620px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;background:var(--color-background-primary)}
+.sidebar{width:200px;min-width:200px;border-right:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);display:flex;flex-direction:column;overflow:hidden}
+.sidebar-logo{padding:12px 14px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.logo-top{font-size:12px;font-weight:500;color:var(--color-text-primary)}
+.logo-sub{font-size:10px;color:var(--color-text-secondary);margin-top:2px}
+.sidebar-nav{flex:1;overflow-y:auto;padding:6px 0}
+.nav-item{display:flex;align-items:center;gap:8px;padding:7px 14px;cursor:pointer;font-size:12px;color:var(--color-text-secondary);border-left:2px solid transparent;transition:all 0.15s}
+.nav-item:hover{background:var(--color-background-tertiary);color:var(--color-text-primary)}
+.nav-item.active{background:var(--color-background-info);color:var(--color-text-info);border-left-color:var(--color-border-info);font-weight:500}
+.nav-item i{font-size:15px;flex-shrink:0}
+.nav-section{font-size:10px;color:var(--color-text-tertiary);padding:10px 14px 4px;letter-spacing:0.05em;text-transform:uppercase}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{height:44px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0;background:var(--color-background-primary)}
+.topbar-title{font-size:13px;font-weight:500;color:var(--color-text-primary);flex:1}
+.topbar-badge{font-size:10px;padding:3px 8px;border-radius:20px;background:var(--color-background-success);color:var(--color-text-success);display:flex;align-items:center;gap:4px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--color-text-success)}
+.topbar-user{font-size:11px;color:var(--color-text-secondary)}
+.content{flex:1;overflow-y:auto;padding:14px;background:var(--color-background-tertiary)}
+.screen{display:none}
+.screen.active{display:block}
+
+.wf-row{display:flex;gap:10px;margin-bottom:10px}
+.wf-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px}
+.wf-label{font-size:10px;color:var(--color-text-tertiary);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.04em}
+.wf-val{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.wf-val-sm{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.wf-sub{font-size:10px;color:var(--color-text-secondary);margin-top:2px}
+.wf-title{font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.wf-title-action{font-size:10px;color:var(--color-text-info);cursor:pointer;font-weight:400}
+
+.tile-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.tile{border-radius:var(--border-radius-md);padding:10px;border:0.5px solid var(--color-border-tertiary)}
+.tile-top{background:var(--color-background-warning)}
+.tile-blue{background:var(--color-background-info)}
+.tile-green{background:var(--color-background-success)}
+.tile-purple{background:var(--color-background-secondary)}
+.tile-label{font-size:10px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px;line-height:1.3}
+.tile-ps{font-size:11px;color:var(--color-text-secondary)}
+.tile-big{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.tile-pct{font-size:11px;color:var(--color-text-secondary)}
+
+.table-wrap{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden}
+.wf-table{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed}
+.wf-table th{padding:7px 10px;background:var(--color-background-secondary);color:var(--color-text-secondary);text-align:left;font-weight:500;border-bottom:0.5px solid var(--color-border-tertiary);font-size:10px}
+.wf-table td{padding:6px 10px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);vertical-align:middle}
+.wf-table tr:last-child td{border-bottom:none}
+.wf-table tr:hover td{background:var(--color-background-secondary)}
+
+.badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500}
+.b-green{background:var(--color-background-success);color:var(--color-text-success)}
+.b-blue{background:var(--color-background-info);color:var(--color-text-info)}
+.b-amber{background:var(--color-background-warning);color:var(--color-text-warning)}
+.b-red{background:var(--color-background-danger);color:var(--color-text-danger)}
+.b-gray{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px}
+.bar-label{width:80px;color:var(--color-text-secondary);text-align:right;flex-shrink:0}
+.bar-track{flex:1;height:12px;background:var(--color-background-tertiary);border-radius:6px;overflow:hidden;border:0.5px solid var(--color-border-tertiary)}
+.bar-fill{height:100%;border-radius:6px}
+.bar-fill-blue{background:var(--color-background-info);border:0.5px solid var(--color-border-info)}
+.bar-fill-green{background:var(--color-background-success);border:0.5px solid var(--color-border-success)}
+.bar-fill-amber{background:var(--color-background-warning);border:0.5px solid var(--color-border-warning)}
+.bar-val{width:28px;font-size:10px;color:var(--color-text-secondary);flex-shrink:0}
+
+.prog-bar{height:6px;background:var(--color-background-tertiary);border-radius:3px;overflow:hidden;margin-top:3px}
+.prog-fill{height:100%;border-radius:3px;background:var(--color-text-info)}
+
+.donut-wrap{display:flex;align-items:center;gap:16px}
+.donut-svg{flex-shrink:0}
+.donut-legend{flex:1}
+.legend-row{display:flex;align-items:center;gap:6px;margin-bottom:5px;font-size:11px}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+.timeline{position:relative;padding-left:18px}
+.tl-item{position:relative;margin-bottom:10px}
+.tl-dot{position:absolute;left:-18px;top:3px;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--color-border-tertiary);background:var(--color-background-primary)}
+.tl-dot.done{background:var(--color-text-success);border-color:var(--color-border-success)}
+.tl-dot.active{background:var(--color-text-info);border-color:var(--color-border-info)}
+.tl-line{position:absolute;left:-14px;top:11px;width:1px;height:calc(100% + 2px);background:var(--color-border-tertiary)}
+.tl-label{font-size:11px;font-weight:500;color:var(--color-text-primary)}
+.tl-sub{font-size:10px;color:var(--color-text-secondary)}
+
+.pill-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.pill{font-size:10px;padding:3px 8px;border-radius:20px;background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary)}
+
+.phone-frame{width:160px;min-width:160px;border:1.5px solid var(--color-border-secondary);border-radius:16px;overflow:hidden;background:var(--color-background-primary)}
+.phone-header{background:var(--color-background-info);padding:8px 10px;font-size:10px;font-weight:500;color:var(--color-text-info);display:flex;align-items:center;gap:5px}
+.phone-body{padding:10px}
+.phone-body-dark{padding:10px;background:var(--color-background-secondary)}
+
+.search-bar{display:flex;align-items:center;gap:6px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:5px 10px;margin-bottom:8px}
+.search-bar i{font-size:13px;color:var(--color-text-tertiary)}
+.search-bar span{font-size:11px;color:var(--color-text-tertiary)}
+
+.filter-row{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.filter-chip{font-size:10px;padding:4px 10px;border-radius:20px;border:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer}
+.filter-chip.sel{background:var(--color-background-info);color:var(--color-text-info);border-color:var(--color-border-info)}
+
+.kpi-mini{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 10px;flex:1}
+.kpi-mini-label{font-size:9px;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:0.04em}
+.kpi-mini-val{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-top:2px}
+
+.section-head{font-size:11px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px;margin-top:12px}
+.section-head:first-child{margin-top:0}
+
+.perm-type{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 12px;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.perm-icon{width:28px;height:28px;border-radius:var(--border-radius-md);background:var(--color-background-info);display:flex;align-items:center;justify-content:center}
+.perm-icon i{font-size:14px;color:var(--color-text-info)}
+.perm-info{flex:1}
+.perm-name{font-size:11px;font-weight:500;color:var(--color-text-primary)}
+.perm-count{font-size:10px;color:var(--color-text-secondary)}
+
+.chart-area{height:70px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);display:flex;align-items:flex-end;padding:6px 8px;gap:3px;overflow:hidden}
+.chart-col{flex:1;border-radius:2px 2px 0 0;background:var(--color-background-info);border:0.5px solid var(--color-border-info)}
+
+.slip-stat{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:6px 10px;flex:1;text-align:center}
+.slip-stat-val{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.slip-stat-label{font-size:9px;color:var(--color-text-tertiary);text-transform:uppercase;margin-top:1px}
+
+.empty-note{font-size:10px;color:var(--color-text-tertiary);font-style:italic;margin-top:6px}
+
+.scrollable{max-height:360px;overflow-y:auto}
+</style>
+
+<h2 class="sr-only">SEC Election Management System — wireframes for all 13 pages</h2>
+
+<div class="app">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-top">SEC · Chandigarh</div>
+      <div class="logo-sub">MCC Election 2026</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <div class="nav-item active" onclick="show(0,this)"><i class="ti ti-layout-dashboard" aria-hidden="true"></i>Dashboard</div>
+      <div class="nav-section">Pre-election</div>
+      <div class="nav-item" onclick="show(1,this)"><i class="ti ti-cpu" aria-hidden="true"></i>EVM Management</div>
+      <div class="nav-item" onclick="show(2,this)"><i class="ti ti-users" aria-hidden="true"></i>Polling Parties</div>
+      <div class="nav-item" onclick="show(3,this)"><i class="ti ti-map-pin" aria-hidden="true"></i>Polling Stations</div>
+      <div class="nav-item" onclick="show(4,this)"><i class="ti ti-id" aria-hidden="true"></i>Electoral Rolls</div>
+      <div class="nav-item" onclick="show(5,this)"><i class="ti ti-file-text" aria-hidden="true"></i>Nominations</div>
+      <div class="nav-section">Election day</div>
+      <div class="nav-item" onclick="show(6,this)"><i class="ti ti-chart-bar" aria-hidden="true"></i>Voter Turnout</div>
+      <div class="nav-item" onclick="show(7,this)"><i class="ti ti-message-report" aria-hidden="true"></i>Complaints</div>
+      <div class="nav-item" onclick="show(8,this)"><i class="ti ti-license" aria-hidden="true"></i>Permissions</div>
+      <div class="nav-item" onclick="show(9,this)"><i class="ti ti-mail" aria-hidden="true"></i>Postal Ballot</div>
+      <div class="nav-section">Post-election</div>
+      <div class="nav-item" onclick="show(10,this)"><i class="ti ti-trophy" aria-hidden="true"></i>Results</div>
+      <div class="nav-item" onclick="show(11,this)"><i class="ti ti-clipboard-check" aria-hidden="true"></i>MCC Reports</div>
+      <div class="nav-item" onclick="show(12,this)"><i class="ti ti-eye" aria-hidden="true"></i>Observer Reports</div>
+    </div>
+    <div style="padding:10px 14px;border-top:0.5px solid var(--color-border-tertiary);font-size:10px;color:var(--color-text-secondary)">
+      <i class="ti ti-user" aria-hidden="true" style="font-size:12px"></i> Hi, Adeshwar Kant
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">Dashboard — Votes Polled</div>
+      <div class="topbar-badge"><div class="live-dot"></div>Live · Polling Day</div>
+      <div class="topbar-user">DEO · All Wards</div>
+    </div>
+
+    <div class="content">
+
+      <!-- PAGE 0: DASHBOARD -->
+      <div class="screen active" id="s0">
+        <div class="tile-grid">
+          <div class="tile tile-top">
+            <div class="tile-label">Arrival of Polling Parties</div>
+            <div class="tile-ps">PS: 35 / 35</div>
+          </div>
+          <div class="tile tile-blue">
+            <div class="tile-label">Polling Station Setup</div>
+            <div class="tile-ps">PS: 35 / 35</div>
+          </div>
+          <div class="tile tile-green">
+            <div class="tile-label">Mock Poll done &amp; Cleared</div>
+            <div class="tile-ps">PS: 35 / 35</div>
+          </div>
+          <div class="tile tile-purple">
+            <div class="tile-label">Polling Starts</div>
+            <div class="tile-ps">PS: 35 / 35</div>
+          </div>
+        </div>
+        <div class="tile-grid">
+          <div class="tile" style="background:var(--color-background-success)">
+            <div class="tile-label">9:30 AM</div>
+            <div class="tile-big">37,791</div>
+            <div class="tile-pct">Polled %: 5.40</div>
+          </div>
+          <div class="tile" style="background:var(--color-background-info)">
+            <div class="tile-label">11:30 AM</div>
+            <div class="tile-big">88,705</div>
+            <div class="tile-pct">Polled %: 12.68</div>
+          </div>
+          <div class="tile" style="background:var(--color-background-warning)">
+            <div class="tile-label">1:30 PM</div>
+            <div class="tile-big">1,52,883</div>
+            <div class="tile-pct">Polled %: 21.85</div>
+          </div>
+          <div class="tile" style="background:var(--color-background-danger)">
+            <div class="tile-label">3:30 PM</div>
+            <div class="tile-big">2,17,937</div>
+            <div class="tile-pct">Polled %: 31.15</div>
+          </div>
+        </div>
+        <div class="tile-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:0">
+          <div class="tile tile-purple">
+            <div class="tile-label">5:30 PM</div>
+            <div class="tile-big">2,69,390</div>
+            <div class="tile-pct">Polled %: 38.51</div>
+          </div>
+          <div class="tile tile-top">
+            <div class="tile-label">Voters in queue after gate close</div>
+            <div class="tile-ps">Queue: 0</div>
+          </div>
+          <div class="tile tile-green">
+            <div class="tile-label">Polling End</div>
+            <div class="tile-ps">PS: 35 / 35</div>
+          </div>
+          <div class="tile tile-blue">
+            <div class="tile-label">EVM submitted at centre</div>
+            <div class="tile-ps">PS: 35 / 35</div>
+          </div>
+        </div>
+        <div style="margin-top:10px" class="wf-card">
+          <div class="wf-title">Ward-wise quick summary <span class="wf-title-action">View all wards →</span></div>
+          <div class="table-wrap">
+            <table class="wf-table">
+              <thead><tr><th>Ward</th><th>Booths</th><th>Turnout %</th><th>Status</th><th>EVM returned</th></tr></thead>
+              <tbody>
+                <tr><td>Sector 1</td><td>12</td><td><div>68%<div class="prog-bar"><div class="prog-fill" style="width:68%"></div></div></div></td><td><span class="badge b-green">Completed</span></td><td><span class="badge b-green">Yes</span></td></tr>
+                <tr><td>Sector 17</td><td>11</td><td><div>60%<div class="prog-bar"><div class="prog-fill" style="width:60%;background:var(--color-text-warning)"></div></div></div></td><td><span class="badge b-blue">Ongoing</span></td><td><span class="badge b-amber">Pending</span></td></tr>
+                <tr><td>Manimajra</td><td>14</td><td><div>76%<div class="prog-bar"><div class="prog-fill" style="width:76%"></div></div></div></td><td><span class="badge b-green">Completed</span></td><td><span class="badge b-green">Yes</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 1: EVM MANAGEMENT -->
+      <div class="screen" id="s1">
+        <div class="wf-row">
+          <div class="kpi-mini"><div class="kpi-mini-label">Total EVMs</div><div class="kpi-mini-val">412</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Deployed</div><div class="kpi-mini-val" style="color:var(--color-text-success)">298</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">FLC Done</div><div class="kpi-mini-val" style="color:var(--color-text-info)">72</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">In Transit</div><div class="kpi-mini-val" style="color:var(--color-text-warning)">24</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Defective</div><div class="kpi-mini-val" style="color:var(--color-text-danger)">6</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">In Reserve</div><div class="kpi-mini-val">12</div></div>
+        </div>
+        <div class="wf-row">
+          <div class="wf-card" style="flex:1">
+            <div class="wf-title">EVM location breakdown
+              <span class="wf-title-action">Randomise EVMs ↻</span>
+            </div>
+            <div class="donut-wrap">
+              <svg class="donut-svg" width="90" height="90" viewBox="0 0 90 90">
+                <circle cx="45" cy="45" r="32" fill="none" stroke="var(--color-border-tertiary)" stroke-width="14"/>
+                <circle cx="45" cy="45" r="32" fill="none" stroke="var(--color-text-info)" stroke-width="14" stroke-dasharray="127 74" stroke-dashoffset="8" stroke-linecap="butt"/>
+                <circle cx="45" cy="45" r="32" fill="none" stroke="var(--color-text-success)" stroke-width="14" stroke-dasharray="30 171" stroke-dashoffset="-119" stroke-linecap="butt"/>
+                <circle cx="45" cy="45" r="32" fill="none" stroke="var(--color-text-warning)" stroke-width="14" stroke-dasharray="10 191" stroke-dashoffset="-149" stroke-linecap="butt"/>
+                <text x="45" y="42" text-anchor="middle" font-size="13" font-weight="500" fill="var(--color-text-primary)">412</text>
+                <text x="45" y="54" text-anchor="middle" font-size="9" fill="var(--color-text-secondary)">EVMs</text>
+              </svg>
+              <div class="donut-legend">
+                <div class="legend-row"><div class="legend-dot" style="background:var(--color-text-info)"></div><span style="font-size:11px;color:var(--color-text-secondary)">Deployed — 298</span></div>
+                <div class="legend-row"><div class="legend-dot" style="background:var(--color-text-success)"></div><span style="font-size:11px;color:var(--color-text-secondary)">FLC Completed — 72</span></div>
+                <div class="legend-row"><div class="legend-dot" style="background:var(--color-text-warning)"></div><span style="font-size:11px;color:var(--color-text-secondary)">In Transit — 24</span></div>
+                <div class="legend-row"><div class="legend-dot" style="background:var(--color-text-danger)"></div><span style="font-size:11px;color:var(--color-text-secondary)">Defective — 6</span></div>
+                <div class="legend-row"><div class="legend-dot" style="background:var(--color-border-secondary)"></div><span style="font-size:11px;color:var(--color-text-secondary)">Reserve — 12</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-card" style="flex:1">
+            <div class="wf-title">FLC movement log</div>
+            <div class="timeline">
+              <div class="tl-item"><div class="tl-dot done"></div><div class="tl-line"></div><div class="tl-label">EVM received at SEC warehouse</div><div class="tl-sub">412 units · 10 Jan 2026</div></div>
+              <div class="tl-item"><div class="tl-dot done"></div><div class="tl-line"></div><div class="tl-label">First Level Checking (FLC)</div><div class="tl-sub">406 cleared · 6 defective flagged</div></div>
+              <div class="tl-item"><div class="tl-dot done"></div><div class="tl-line"></div><div class="tl-label">Randomisation done</div><div class="tl-sub">Assigned ward + booth · 25 Jan</div></div>
+              <div class="tl-item"><div class="tl-dot active"></div><div class="tl-label">Released to ROs</div><div class="tl-sub">298 deployed to booths</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="wf-card">
+          <div class="wf-title">EVM register <span class="wf-title-action">+ Filter by ward</span></div>
+          <div class="filter-row">
+            <div class="filter-chip sel">All</div><div class="filter-chip">Deployed</div><div class="filter-chip">FLC Pending</div><div class="filter-chip">Defective</div><div class="filter-chip">Reserve</div>
+          </div>
+          <div class="table-wrap">
+            <table class="wf-table">
+              <thead><tr><th>EVM Serial No.</th><th>Type</th><th>Ward assigned</th><th>Polling station</th><th>FLC status</th><th>Current location</th></tr></thead>
+              <tbody>
+                <tr><td>CU/CHD/001</td><td>Control Unit</td><td>Sector 1</td><td>PS 104</td><td><span class="badge b-green">Cleared</span></td><td><span class="badge b-blue">Deployed</span></td></tr>
+                <tr><td>BU/CHD/002</td><td>Ballot Unit</td><td>Sector 17</td><td>PS 212</td><td><span class="badge b-green">Cleared</span></td><td><span class="badge b-amber">In Transit</span></td></tr>
+                <tr><td>CU/CHD/045</td><td>Control Unit</td><td>—</td><td>—</td><td><span class="badge b-red">Defective</span></td><td><span class="badge b-gray">SEC Store</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 2: POLLING PARTIES -->
+      <div class="screen" id="s2">
+        <div class="wf-row">
+          <div class="kpi-mini"><div class="kpi-mini-label">Total Parties</div><div class="kpi-mini-val">580</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Central Govt</div><div class="kpi-mini-val">312</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">State / UT</div><div class="kpi-mini-val">268</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Counting Parties</div><div class="kpi-mini-val">70</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Reception Party</div><div class="kpi-mini-val">35</div></div>
+        </div>
+        <div class="wf-row">
+          <div class="wf-card" style="flex:1">
+            <div class="wf-title">Allocation by source <span class="wf-title-action">Randomise parties ↻</span></div>
+            <div class="bar-row"><span class="bar-label">Central Govt</span><div class="bar-track"><div class="bar-fill bar-fill-blue" style="width:54%"></div></div><span class="bar-val">312</span></div>
+            <div class="bar-row"><span class="bar-label">State / UT</span><div class="bar-track"><div class="bar-fill bar-fill-green" style="width:46%"></div></div><span class="bar-val">268</span></div>
+            <div class="bar-row"><span class="bar-label">Counting</span><div class="bar-track"><div class="bar-fill bar-fill-amber" style="width:12%"></div></div><span class="bar-val">70</span></div>
+          </div>
+          <div class="wf-card" style="flex:1">
+            <div class="wf-title">Training status</div>
+            <div class="timeline">
+              <div class="tl-item"><div class="tl-dot done"></div><div class="tl-line"></div><div class="tl-label">Data collection from departments</div><div class="tl-sub">580 officers registered</div></div>
+              <div class="tl-item"><div class="tl-dot done"></div><div class="tl-line"></div><div class="tl-label">EMS &amp; App training done</div><div class="tl-sub">580 / 580 trained</div></div>
+              <div class="tl-item"><div class="tl-dot active"></div><div class="tl-label">Randomisation &amp; allocation</div><div class="tl-sub">Scheduled: 12 Feb 2026</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="wf-card">
+          <div class="wf-title">Polling party register <span class="wf-title-action">Download app link</span></div>
+          <div class="table-wrap">
+            <table class="wf-table">
+              <thead><tr><th>Officer name</th><th>Designation</th><th>Dept</th><th>Role in party</th><th>Ward assigned</th><th>Booth No.</th><th>App installed</th></tr></thead>
+              <tbody>
+                <tr><td>Sh. Ramesh Kumar</td><td>Clerk</td><td>Education Dept</td><td>Presiding Officer</td><td>Sector 1</td><td>PS 104</td><td><span class="badge b-green">Yes</span></td></tr>
+                <tr><td>Ms. Sunita Rani</td><td>LDC</td><td>Health Dept</td><td>Polling Officer 1</td><td>Sector 1</td><td>PS 104</td><td><span class="badge b-amber">No</span></td></tr>
+                <tr><td>Sh. Ajay Singh</td><td>Peon</td><td>PWD</td><td>Polling Officer 2</td><td>Sector 17</td><td>PS 210</td><td><span class="badge b-green">Yes</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 3: POLLING STATIONS -->
+      <div class="screen" id="s3">
+        <div class="wf-row">
+          <div class="kpi-mini"><div class="kpi-mini-label">Total Stations</div><div class="kpi-mini-val">580</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">AMF Verified</div><div class="kpi-mini-val" style="color:var(--color-text-success)">541</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">PWD Accessible</div><div class="kpi-mini-val" style="color:var(--color-text-info)">580</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">85+ Facility</div><div class="kpi-mini-val" style="color:var(--color-text-info)">580</div></div>
+        </div>
+        <div class="wf-row">
+          <div class="wf-card" style="flex:2">
+            <div class="wf-title">Polling station list — ward wise <span class="wf-title-action">Print report</span></div>
+            <div class="filter-row">
+              <div class="filter-chip sel">All wards</div><div class="filter-chip">Sector 1</div><div class="filter-chip">Manimajra</div><div class="filter-chip">Maloya</div>
+            </div>
+            <div class="table-wrap">
+              <table class="wf-table">
+                <thead><tr><th>No.</th><th>Building</th><th>Locality</th><th>E.Roll</th><th>Part No.</th><th>Total electors</th><th>AMF</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>MCC Primary School</td><td>Tikri Kalan</td><td><span style="color:var(--color-text-info);font-size:10px">EN</span> / <span style="color:var(--color-text-danger);font-size:10px">HI</span></td><td>104</td><td>1,253</td><td><span class="badge b-green">✓</span></td></tr>
+                  <tr><td>2</td><td>Govt Boys School</td><td>Sector 1</td><td><span style="color:var(--color-text-info);font-size:10px">EN</span> / <span style="color:var(--color-text-danger);font-size:10px">HI</span></td><td>105</td><td>1,006</td><td><span class="badge b-green">✓</span></td></tr>
+                  <tr><td>3</td><td>Community Centre</td><td>Sector 2</td><td><span style="color:var(--color-text-info);font-size:10px">EN</span> / <span style="color:var(--color-text-danger);font-size:10px">HI</span></td><td>106</td><td>1,307</td><td><span class="badge b-amber">Partial</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="wf-card" style="flex:1">
+            <div class="wf-title">AMF checklist</div>
+            <div style="font-size:11px">
+              <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><span style="color:var(--color-text-secondary)">Drinking water</span><span class="badge b-green">580/580</span></div>
+              <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><span style="color:var(--color-text-secondary)">Waiting shed</span><span class="badge b-green">580/580</span></div>
+              <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><span style="color:var(--color-text-secondary)">Medical kit</span><span class="badge b-amber">541/580</span></div>
+              <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><span style="color:var(--color-text-secondary)">Accessible toilet</span><span class="badge b-amber">530/580</span></div>
+              <div style="display:flex;justify-content:space-between;padding:5px 0"><span style="color:var(--color-text-secondary)">Adequate lighting</span><span class="badge b-green">580/580</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 4: ELECTORAL ROLLS -->
+      <div class="screen" id="s4">
+        <div class="wf-row">
+          <div class="kpi-mini"><div class="kpi-mini-label">Total Voters</div><div class="kpi-mini-val">6,14,820</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Slips Distributed</div><div class="kpi-mini-val" style="color:var(--color-text-success)">5,98,412</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Absent</div><div class="kpi-mini-val" style="color:var(--color-text-danger)">8,204</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Shifted</div><div class="kpi-mini-val" style="color:var(--color-text-warning)">4,120</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Deaths</div><div class="kpi-mini-val">892</div></div>
+        </div>
+        <div class="wf-row">
+          <div class="wf-card" style="flex:2">
+            <div class="section-head">Voter slip distribution — ward wise</div>
+            <div class="table-wrap">
+              <table class="wf-table">
+                <thead><tr><th>Ward</th><th>Total voters</th><th>Distributed</th><th>Absent</th><th>Shifted</th><th>Death</th><th>% done</th></tr></thead>
+                <tbody>
+                  <tr><td>Sector 1</td><td>18,420</td><td>17,980</td><td>210</td><td>180</td><td>50</td><td><div>97.6%<div class="prog-bar"><div class="prog-fill" style="width:97%"></div></div></div></td></tr>
+                  <tr><td>Maloya</td><td>21,340</td><td>19,200</td><td>880</td><td>1,100</td><td>160</td><td><div>90.0%<div class="prog-bar"><div class="prog-fill" style="width:90%;background:var(--color-text-warning)"></div></div></div></td></tr>
+                  <tr><td>Manimajra</td><td>24,100</td><td>23,800</td><td>120</td><td>140</td><td>40</td><td><div>98.8%<div class="prog-bar"><div class="prog-fill" style="width:99%"></div></div></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="wf-card" style="flex:1">
+            <div class="section-head">Voter search</div>
+            <div class="search-bar"><i class="ti ti-search" aria-hidden="true"></i><span>Search by name or EPIC no.</span></div>
+            <div class="empty-note">Enter EPIC no. to retrieve voter slip PDF or WhatsApp delivery status.</div>
+            <div class="section-head" style="margin-top:14px">Roll versions available</div>
+            <div class="pill-row">
+              <span class="pill">Mother Roll — Hindi (with photo)</span>
+              <span class="pill">Mother Roll — Hindi (no photo)</span>
+              <span class="pill">Supp. Roll 1</span>
+              <span class="pill">Supp. Roll 2</span>
+              <span class="pill">Supp. Roll 3</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 5: NOMINATIONS -->
+      <div class="screen" id="s5">
+        <div class="wf-row">
+          <div class="kpi-mini"><div class="kpi-mini-label">Filed</div><div class="kpi-mini-val">214</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Accepted</div><div class="kpi-mini-val" style="color:var(--color-text-success)">187</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Rejected</div><div class="kpi-mini-val" style="color:var(--color-text-danger)">12</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Withdrawn</div><div class="kpi-mini-val" style="color:var(--color-text-secondary)">15</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Contesting</div><div class="kpi-mini-val" style="color:var(--color-text-info)">187</div></div>
+        </div>
+        <div class="wf-row">
+          <div class="wf-card" style="flex:2">
+            <div class="wf-title">Nomination process timeline</div>
+            <div class="timeline">
+              <div class="tl-item"><div class="tl-dot done"></div><div class="tl-line"></div><div class="tl-label">Nomination filing opens</div><div class="tl-sub">01 Feb 2026 — 214 forms received</div></div>
+              <div class="tl-item"><div class="tl-dot done"></div><div class="tl-line"></div><div class="tl-label">Scrutiny by ROs</div><div class="tl-sub">187 accepted · 12 rejected · 5 Feb</div></div>
+              <div class="tl-item"><div class="tl-dot done"></div><div class="tl-line"></div><div class="tl-label">Withdrawal window closes</div><div class="tl-sub">15 withdrawn · 8 Feb 2026</div></div>
+              <div class="tl-item"><div class="tl-dot active"></div><div class="tl-label">Final list published</div><div class="tl-sub">187 contesting candidates</div></div>
+            </div>
+          </div>
+          <div class="wf-card" style="flex:1">
+            <div class="wf-title">Affidavit analysis</div>
+            <div style="font-size:11px">
+              <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><span style="color:var(--color-text-secondary)">With criminal cases</span><span class="badge b-red">14</span></div>
+              <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><span style="color:var(--color-text-secondary)">Crorepati candidates</span><span class="badge b-amber">42</span></div>
+              <div style="display:flex;justify-content:space-between;padding:5px 0"><span style="color:var(--color-text-secondary)">Affidavits uploaded</span><span class="badge b-green">187/187</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="wf-card">
+          <div class="wf-title">Candidate register <span class="wf-title-action">+ Filter by ward / party / status</span></div>
+          <div class="table-wrap">
+            <table class="wf-table">
+              <thead><tr><th>Nom. No.</th><th>Candidate name</th><th>Ward</th><th>Party</th><th>Filed on</th><th>Status</th><th>Affidavit</th></tr></thead>
+              <tbody>
+                <tr><td>NOM/001</td><td>Sh. Rakesh Sharma</td><td>Sector 1</td><td>BJP</td><td>01 Feb</td><td><span class="badge b-green">Contesting</span></td><td><span class="badge b-blue">View PDF</span></td></tr>
+                <tr><td>NOM/002</td><td>Ms. Priya Kapoor</td><td>Sector 1</td><td>AAP</td><td>02 Feb</td><td><span class="badge b-green">Contesting</span></td><td><span class="badge b-blue">View PDF</span></td></tr>
+                <tr><td>NOM/014</td><td>Sh. Harjeet Singh</td><td>Manimajra</td><td>INC</td><td>03 Feb</td><td><span class="badge b-gray">Withdrawn</span></td><td><span class="badge b-blue">View PDF</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 6: VOTER TURNOUT -->
+      <div class="screen" id="s6">
+        <div class="wf-row">
+          <div class="kpi-mini"><div class="kpi-mini-label">Overall turnout</div><div class="kpi-mini-val">61.4%</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Votes polled</div><div class="kpi-mini-val">3,77,494</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Highest ward</div><div class="kpi-mini-val" style="color:var(--color-text-success)">76.2%</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Lowest ward</div><div class="kpi-mini-val" style="color:var(--color-text-danger)">38.9%</div></div>
+        </div>
+        <div class="wf-row">
+          <div class="wf-card" style="flex:2">
+            <div class="wf-title">Hourly turnout — all wards aggregate</div>
+            <div class="chart-area">
+              <div class="chart-col" style="height:14%"></div>
+              <div class="chart-col" style="height:22%"></div>
+              <div class="chart-col" style="height:35%"></div>
+              <div class="chart-col" style="height:46%"></div>
+              <div class="chart-col" style="height:55%"></div>
+              <div class="chart-col" style="height:62%"></div>
+              <div class="chart-col" style="height:69%"></div>
+              <div class="chart-col" style="height:74%"></div>
+              <div class="chart-col" style="height:80%"></div>
+              <div class="chart-col" style="height:88%"></div>
+              <div class="chart-col" style="height:95%"></div>
+              <div class="chart-col" style="height:95%"></div>
+              <div class="chart-col" style="height:95%"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:4px">
+              <span style="font-size:9px;color:var(--color-text-tertiary)">6AM</span>
+              <span style="font-size:9px;color:var(--color-text-tertiary)">9AM</span>
+              <span style="font-size:9px;color:var(--color-text-tertiary)">12PM</span>
+              <span style="font-size:9px;color:var(--color-text-tertiary)">3PM</span>
+              <span style="font-size:9px;color:var(--color-text-tertiary)">6PM</span>
+            </div>
+          </div>
+          <div class="wf-card" style="flex:1">
+            <div class="wf-title">Ward-wise turnout</div>
+            <div class="bar-row"><span class="bar-label">Manimajra</span><div class="bar-track"><div class="bar-fill bar-fill-blue" style="width:76%"></div></div><span class="bar-val">76%</span></div>
+            <div class="bar-row"><span class="bar-label">Sector 13</span><div class="bar-track"><div class="bar-fill bar-fill-blue" style="width:73%"></div></div><span class="bar-val">73%</span></div>
+            <div class="bar-row"><span class="bar-label">Sector 6</span><div class="bar-track"><div class="bar-fill bar-fill-blue" style="width:71%"></div></div><span class="bar-val">71%</span></div>
+            <div class="bar-row"><span class="bar-label">Maloya</span><div class="bar-track"><div class="bar-fill bar-fill-amber" style="width:39%"></div></div><span class="bar-val">39%</span></div>
+            <div class="bar-row"><span class="bar-label">Sector 26</span><div class="bar-track"><div class="bar-fill bar-fill-amber" style="width:42%"></div></div><span class="bar-val">42%</span></div>
+          </div>
+        </div>
+        <div class="wf-card">
+          <div class="wf-title">Time-slot wise data table <span class="wf-title-action">Upload turnout data</span></div>
+          <div class="table-wrap">
+            <table class="wf-table">
+              <thead><tr><th>Ward</th><th>9:30 AM</th><th>11:30 AM</th><th>1:30 PM</th><th>3:30 PM</th><th>5:30 PM</th><th>Final %</th></tr></thead>
+              <tbody>
+                <tr><td>Sector 1</td><td>4.2%</td><td>14.1%</td><td>28.4%</td><td>48.2%</td><td>61.8%</td><td><span class="badge b-green">68.2%</span></td></tr>
+                <tr><td>Maloya</td><td>2.1%</td><td>8.4%</td><td>16.2%</td><td>26.4%</td><td>34.1%</td><td><span class="badge b-red">38.9%</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 7: COMPLAINTS -->
+      <div class="screen" id="s7">
+        <div class="wf-row">
+          <div class="kpi-mini"><div class="kpi-mini-label">Total</div><div class="kpi-mini-val">403</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Completed</div><div class="kpi-mini-val" style="color:var(--color-text-success)">364</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Rejected</div><div class="kpi-mini-val" style="color:var(--color-text-warning)">19</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Pending / New</div><div class="kpi-mini-val" style="color:var(--color-text-danger)">20</div></div>
+        </div>
+        <div class="table-wrap" style="margin-bottom:10px">
+          <table class="wf-table">
+            <thead><tr><th>Ward name</th><th>RO name</th><th>RO mobile</th><th style="background:var(--color-background-info);color:var(--color-text-info)">Total</th><th style="background:var(--color-background-success);color:var(--color-text-success)">Completed</th><th style="background:var(--color-background-warning);color:var(--color-text-warning)">Rejected</th><th style="background:var(--color-background-danger);color:var(--color-text-danger)">Pending</th></tr></thead>
+            <tbody>
+              <tr><td>Sector 1</td><td>Sh. Joseph Baxla</td><td>9953053124</td><td>4</td><td>3</td><td>1</td><td style="color:var(--color-text-success);font-weight:500">0</td></tr>
+              <tr><td>Manimajra</td><td>Ms. Shimray Belrose</td><td>8376812848</td><td>71</td><td>71</td><td>0</td><td style="color:var(--color-text-success);font-weight:500">0</td></tr>
+              <tr><td>Sector 17</td><td>Sh. Piyush Mohanty</td><td>8266800601</td><td>34</td><td>30</td><td>2</td><td style="color:var(--color-text-danger);font-weight:500">2</td></tr>
+              <tr><td>Maloya</td><td>Ms. Anuja Trivedi</td><td>8004873293</td><td>5</td><td>2</td><td>3</td><td style="color:var(--color-text-danger);font-weight:500">0</td></tr>
+              <tr style="font-weight:500;background:var(--color-background-secondary)"><td colspan="3" style="text-align:right;color:var(--color-text-secondary);font-size:10px">TOTAL</td><td>403</td><td>364</td><td>19</td><td>20</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="wf-card">
+          <div class="wf-title">Complaint detail log <span class="wf-title-action">Filter by ward / type / status</span></div>
+          <div class="table-wrap">
+            <table class="wf-table">
+              <thead><tr><th>ID</th><th>Ward</th><th>Type</th><th>Filed at</th><th>Filed by</th><th>Assigned to</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>CMP/001</td><td>Sector 17</td><td>Booth capture attempt</td><td>14:32</td><td>Voter app</td><td>RO Mohanty</td><td><span class="badge b-amber">In progress</span></td></tr>
+                <tr><td>CMP/002</td><td>Manimajra</td><td>EVM malfunction</td><td>13:18</td><td>Presiding Officer</td><td>RO Verma</td><td><span class="badge b-green">Resolved</span></td></tr>
+                <tr><td>CMP/003</td><td>Maloya</td><td>MCC violation</td><td>10:22</td><td>Observer</td><td>RO Mehta</td><td><span class="badge b-red">Open</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 8: PERMISSIONS -->
+      <div class="screen" id="s8">
+        <div class="wf-row">
+          <div class="kpi-mini"><div class="kpi-mini-label">Total applications</div><div class="kpi-mini-val">148</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Approved</div><div class="kpi-mini-val" style="color:var(--color-text-success)">112</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Rejected</div><div class="kpi-mini-val" style="color:var(--color-text-danger)">18</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Pending</div><div class="kpi-mini-val" style="color:var(--color-text-warning)">18</div></div>
+        </div>
+        <div class="wf-row">
+          <div class="wf-card" style="flex:1">
+            <div class="wf-title">Permission types — single window</div>
+            <div class="perm-type"><div class="perm-icon"><i class="ti ti-speakerphone" aria-hidden="true"></i></div><div class="perm-info"><div class="perm-name">Advertisement permission</div><div class="perm-count">42 applications · 38 approved</div></div></div>
+            <div class="perm-type"><div class="perm-icon" style="background:var(--color-background-success)"><i class="ti ti-car" aria-hidden="true" style="color:var(--color-text-success)"></i></div><div class="perm-info"><div class="perm-name">Road rally permission</div><div class="perm-count">31 applications · 22 approved</div></div></div>
+            <div class="perm-type"><div class="perm-icon" style="background:var(--color-background-warning)"><i class="ti ti-walk" aria-hidden="true" style="color:var(--color-text-warning)"></i></div><div class="perm-info"><div class="perm-name">Road show permission</div><div class="perm-count">44 applications · 31 approved</div></div></div>
+            <div class="perm-type"><div class="perm-icon" style="background:var(--color-background-danger)"><i class="ti ti-volume" aria-hidden="true" style="color:var(--color-text-danger)"></i></div><div class="perm-info"><div class="perm-name">Loudspeaker permission</div><div class="perm-count">31 applications · 21 approved</div></div></div>
+          </div>
+          <div class="wf-card" style="flex:2">
+            <div class="wf-title">Applications log <span class="wf-title-action">+ New application</span></div>
+            <div class="table-wrap">
+              <table class="wf-table">
+                <thead><tr><th>App. no.</th><th>Applicant</th><th>Type</th><th>Ward</th><th>Date</th><th>Location</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td>PRM/001</td><td>BJP Ward 1</td><td>Road rally</td><td>Sector 1</td><td>05 Feb</td><td>Sector 1 Chowk</td><td><span class="badge b-green">Approved</span></td></tr>
+                  <tr><td>PRM/002</td><td>AAP Unit 5</td><td>Loudspeaker</td><td>Sector 17</td><td>06 Feb</td><td>Market area</td><td><span class="badge b-amber">Pending</span></td></tr>
+                  <tr><td>PRM/003</td><td>INC Chandigarh</td><td>Road show</td><td>Manimajra</td><td>07 Feb</td><td>Main road</td><td><span class="badge b-red">Rejected</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 9: POSTAL BALLOT -->
+      <div class="screen" id="s9">
+        <div class="wf-row">
+          <div class="kpi-mini"><div class="kpi-mini-label">Total issued</div><div class="kpi-mini-val">1,240</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Returned</div><div class="kpi-mini-val" style="color:var(--color-text-success)">1,108</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Not returned</div><div class="kpi-mini-val" style="color:var(--color-text-danger)">132</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">PWD category</div><div class="kpi-mini-val">820</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Essential workers</div><div class="kpi-mini-val">420</div></div>
+        </div>
+        <div class="wf-card" style="margin-bottom:10px">
+          <div class="wf-title">Ward-wise postal ballot summary</div>
+          <div class="table-wrap">
+            <table class="wf-table">
+              <thead><tr><th>Ward</th><th>Issued</th><th>Returned</th><th>Pending</th><th>Return %</th></tr></thead>
+              <tbody>
+                <tr><td>Sector 1</td><td>48</td><td>46</td><td>2</td><td><span class="badge b-green">95.8%</span></td></tr>
+                <tr><td>Maloya</td><td>62</td><td>51</td><td>11</td><td><span class="badge b-amber">82.3%</span></td></tr>
+                <tr><td>Manimajra</td><td>74</td><td>72</td><td>2</td><td><span class="badge b-green">97.3%</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="wf-card">
+          <div class="wf-title">Individual ballot tracker <span class="wf-title-action">Filter by ward / category</span></div>
+          <div class="table-wrap">
+            <table class="wf-table">
+              <thead><tr><th>Voter name</th><th>EPIC no.</th><th>Ward</th><th>Reason</th><th>Ballot sent</th><th>Received back</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>Sh. Ram Lal</td><td>CHD/001234</td><td>Sector 1</td><td>PWD</td><td>10 Feb</td><td>14 Feb</td><td><span class="badge b-green">Received</span></td></tr>
+                <tr><td>Ms. Kamla Devi</td><td>CHD/004812</td><td>Maloya</td><td>85+ Senior</td><td>10 Feb</td><td>—</td><td><span class="badge b-red">Awaited</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 10: RESULTS -->
+      <div class="screen" id="s10">
+        <div class="wf-row">
+          <div class="kpi-mini"><div class="kpi-mini-label">Total wards</div><div class="kpi-mini-val">35</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Results declared</div><div class="kpi-mini-val" style="color:var(--color-text-success)">35</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Leading party</div><div class="kpi-mini-val">BJP</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Total votes counted</div><div class="kpi-mini-val">3,77,494</div></div>
+        </div>
+        <div class="wf-row">
+          <div class="wf-card" style="flex:1">
+            <div class="wf-title">Party seats — graph view</div>
+            <div class="filter-row"><div class="filter-chip sel">Graph</div><div class="filter-chip">Tabular</div></div>
+            <div class="bar-row"><span class="bar-label">BJP</span><div class="bar-track"><div class="bar-fill bar-fill-blue" style="width:54%"></div></div><span class="bar-val">19</span></div>
+            <div class="bar-row"><span class="bar-label">AAP</span><div class="bar-track"><div class="bar-fill" style="width:31%;background:var(--color-background-success);border:0.5px solid var(--color-border-success)"></div></div><span class="bar-val">11</span></div>
+            <div class="bar-row"><span class="bar-label">INC</span><div class="bar-track"><div class="bar-fill bar-fill-amber" style="width:11%"></div></div><span class="bar-val">4</span></div>
+            <div class="bar-row"><span class="bar-label">Independent</span><div class="bar-track"><div class="bar-fill" style="width:3%;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary)"></div></div><span class="bar-val">1</span></div>
+          </div>
+          <div class="wf-card" style="flex:2">
+            <div class="wf-title">Ward-wise results — Form 17 / 18</div>
+            <div class="table-wrap">
+              <table class="wf-table">
+                <thead><tr><th>Ward no.</th><th>Winner name</th><th>Party</th><th>Votes</th><th>Margin</th><th>Runner-up</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td>Ward 1</td><td>Sh. Rakesh Sharma</td><td>BJP</td><td>8,420</td><td>+1,204</td><td>Ms. Priya Kapoor (AAP)</td><td><span class="badge b-green">Declared</span></td></tr>
+                  <tr><td>Ward 31</td><td>Sh. Gurpreet Singh</td><td>AAP</td><td>9,810</td><td>+2,140</td><td>Sh. Mahesh Yadav (BJP)</td><td><span class="badge b-green">Declared</span></td></tr>
+                  <tr><td>Ward 33</td><td>Ms. Seema Devi</td><td>INC</td><td>7,240</td><td>+480</td><td>Sh. Raj Kumar (BJP)</td><td><span class="badge b-green">Declared</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 11: MCC REPORTS -->
+      <div class="screen" id="s11">
+        <div class="wf-row">
+          <div class="kpi-mini"><div class="kpi-mini-label">Dept. reporting</div><div class="kpi-mini-val">24</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Submitted today</div><div class="kpi-mini-val" style="color:var(--color-text-success)">21</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Overdue</div><div class="kpi-mini-val" style="color:var(--color-text-danger)">3</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Violations flagged</div><div class="kpi-mini-val" style="color:var(--color-text-warning)">2</div></div>
+        </div>
+        <div class="wf-card">
+          <div class="wf-title">Daily MCC compliance — department wise</div>
+          <div class="table-wrap">
+            <table class="wf-table">
+              <thead><tr><th>Department</th><th>Nodal officer</th><th>15 Feb</th><th>14 Feb</th><th>13 Feb</th><th>12 Feb</th><th>Violations</th></tr></thead>
+              <tbody>
+                <tr><td>Chandigarh Police</td><td>DSP Mehta</td><td><span class="badge b-green">✓</span></td><td><span class="badge b-green">✓</span></td><td><span class="badge b-green">✓</span></td><td><span class="badge b-green">✓</span></td><td><span class="badge b-gray">None</span></td></tr>
+                <tr><td>Health Dept</td><td>Dr. Sharma</td><td><span class="badge b-green">✓</span></td><td><span class="badge b-green">✓</span></td><td><span class="badge b-green">✓</span></td><td><span class="badge b-green">✓</span></td><td><span class="badge b-gray">None</span></td></tr>
+                <tr><td>PWD</td><td>Sh. Kapoor</td><td><span class="badge b-red">✗</span></td><td><span class="badge b-green">✓</span></td><td><span class="badge b-green">✓</span></td><td><span class="badge b-amber">Late</span></td><td><span class="badge b-amber">1 flagged</span></td></tr>
+                <tr><td>Transport Dept</td><td>Sh. Rawat</td><td><span class="badge b-red">Overdue</span></td><td><span class="badge b-green">✓</span></td><td><span class="badge b-green">✓</span></td><td><span class="badge b-green">✓</span></td><td><span class="badge b-gray">None</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 12: OBSERVER REPORTS -->
+      <div class="screen" id="s12">
+        <div class="wf-row">
+          <div class="kpi-mini"><div class="kpi-mini-label">Total observers</div><div class="kpi-mini-val">12</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Reports submitted</div><div class="kpi-mini-val" style="color:var(--color-text-success)">48</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Pending</div><div class="kpi-mini-val" style="color:var(--color-text-warning)">4</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Issues raised</div><div class="kpi-mini-val" style="color:var(--color-text-danger)">3</div></div>
+        </div>
+        <div class="wf-row">
+          <div class="wf-card" style="flex:1">
+            <div class="wf-title">Observer assignments</div>
+            <div class="table-wrap">
+              <table class="wf-table">
+                <thead><tr><th>Observer name</th><th>Wards covered</th><th>Reports filed</th></tr></thead>
+                <tbody>
+                  <tr><td>Sh. Arun Kumar (IAS)</td><td>Wards 1–6</td><td><span class="badge b-green">8/8</span></td></tr>
+                  <tr><td>Ms. Lata Reddy (IPS)</td><td>Wards 7–12</td><td><span class="badge b-amber">7/8</span></td></tr>
+                  <tr><td>Sh. Vijay Nair (IRS)</td><td>Wards 13–18</td><td><span class="badge b-green">8/8</span></td></tr>
+                  <tr><td>Ms. Deepa Menon (IAS)</td><td>Wards 19–24</td><td><span class="badge b-red">6/8</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="wf-card" style="flex:2">
+            <div class="wf-title">Report log <span class="wf-title-action">Filter by observer / ward / date</span></div>
+            <div class="table-wrap">
+              <table class="wf-table">
+                <thead><tr><th>Report ID</th><th>Observer</th><th>Ward</th><th>Date</th><th>Issues noted</th><th>Status</th><th>View</th></tr></thead>
+                <tbody>
+                  <tr><td>OBS/001</td><td>Sh. Arun Kumar</td><td>Ward 1</td><td>15 Feb</td><td>None</td><td><span class="badge b-green">Submitted</span></td><td><span style="font-size:10px;color:var(--color-text-info)">View PDF</span></td></tr>
+                  <tr><td>OBS/014</td><td>Ms. Lata Reddy</td><td>Ward 9</td><td>15 Feb</td><td>Booth capture reported</td><td><span class="badge b-amber">Under review</span></td><td><span style="font-size:10px;color:var(--color-text-info)">View PDF</span></td></tr>
+                  <tr><td>OBS/022</td><td>Ms. Deepa Menon</td><td>Ward 21</td><td>14 Feb</td><td>None</td><td><span class="badge b-green">Submitted</span></td><td><span style="font-size:10px;color:var(--color-text-info)">View PDF</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const titles=[
+  "Dashboard — Votes Polled",
+  "EVM Management",
+  "Polling Party Management",
+  "Polling Station Management",
+  "Electoral Rolls & Voter Slips",
+  "Nominations & Candidates",
+  "Voter Turnout — Live",
+  "Complaints Redressal",
+  "Permissions — Single Window",
+  "Postal Ballot Management",
+  "Results — Form 17 / 18",
+  "MCC Daily Reports",
+  "Observer Reports"
+];
+function show(idx,el){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('s'+idx).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('page-title').textContent=titles[idx];
+}
+</script>
